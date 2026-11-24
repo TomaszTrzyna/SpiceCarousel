@@ -37,9 +37,58 @@ int InventoryManager::getCount() const {
 
 bool InventoryManager::isSlotOccupied(int slot) const {
     for (const Spice& spice : spices) {
-        if (spice.getSlot == slot) {
+        if (spice.getSlot() == slot) {
             return true;
         }
     }
     return false;
 }
+
+bool InventoryManager::removeSpice(int slot) {
+
+    for (size_t i = 0; i < spices.size(); i++) {
+
+        if (spices[i].getSlot() == slot) {
+            spices.erase(spices.begin() + i);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool InventoryManager::renameSpice(int slot, const String& newName) {
+    // Nazwa nie moze byc pusta
+    if (newName.length() == 0) {
+        return false;
+    }
+
+    // Sprawdzenie, czy nazwa jest juz zajeta
+    int existingSlot = findSlotByName(newName);
+
+    if (existingSlot != -1 && existingSlot != slot) {
+        return false;
+    }
+
+    // Wyszukanie przyprawy i zmiana jej nazwy
+    for (Spice& spice : spices) {
+
+        if (spice.getSlot() == slot) {
+            spice.setName(newName);
+            return true;
+        }
+    }
+    return false;
+}
+
+String InventoryManager::getSpiceName(int slot) const
+{
+    for (const Spice& spice : spices)
+    {
+        if (spice.getSlot() == slot)
+        {
+            return spice.getName();
+        }
+    }
+    return "";
+};

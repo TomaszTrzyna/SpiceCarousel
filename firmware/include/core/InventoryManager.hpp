@@ -14,4 +14,7 @@ public:
     int findSlotByName(const String& name) const;
     int getCount() const;
     bool isSlotOccupied(int slot) const;
+    bool removeSpice(int slot);
+    bool renameSpice(int slot, const String& newName);
+    String getSpiceName(int slot) const;
 };

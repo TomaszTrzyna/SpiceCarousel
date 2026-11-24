@@ -11,4 +11,5 @@ public:
 
     int getSlot() const;
     const String& getName() const;
+    void setName(const String& newName);
 };

@@ -11,3 +11,7 @@ int Spice::getSlot() const {
 const String& Spice::getName() const {
     return name;
 }
+
+void Spice::setName(const String& newName) {
+    name = newName;
+}
