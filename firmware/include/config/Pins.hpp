@@ -1,8 +1,12 @@
-//
-// Created by aat on 12.11.2026.
-//
+#pragma once
 
-#ifndef SPICECAROUSEL_PINS_HPP
-#define SPICECAROUSEL_PINS_HPP
+namespace Pins {
 
-#endif //SPICECAROUSEL_PINS_HPP
+    constexpr int MOTOR_STEP = 5;
+    constexpr int MOTOR_DIR = 6;
+    constexpr int MOTOR_EN = 7;
+
+    constexpr int HOME_SWITCH = 4;
+    constexpr int SECOND_SWITCH = 8;
+
+}

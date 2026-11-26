@@ -34,7 +34,7 @@ bool CarouselController::isHomeStable(bool pressed) const {
 
     delay(5);
 
-    return homeSwitch.isPressed() = pressed;
+    return homeSwitch.isPressed() == pressed;
 }
 
 bool CarouselController::home() {
@@ -44,7 +44,7 @@ bool CarouselController::home() {
     motor.enable();
     delay(10);
 
-    int steps = 10;
+    int steps = 0;
 
     while (!isHomeStable(false) && steps < MAX_RELEASE_STEP) {
 
@@ -62,7 +62,7 @@ bool CarouselController::home() {
     steps = 0;
 
     while (!isHomeStable(true) &&
-           steps < MAX_HOME_STEPS) {
+           steps < MAX_HOME_STEP) {
 
         motor.moveSteps(1, true);
 

@@ -17,10 +17,10 @@ void StepperMotor::begin() {
 }
 
 void StepperMotor::enable() {
-    digitalWrite(enablePin, HIGH);
+    digitalWrite(enablePin, LOW);
 }
 void StepperMotor::disable() {
-    digitalWrite(enablePin, LOW);
+    digitalWrite(enablePin, HIGH);
 }
 
 void StepperMotor::moveSteps(int steps, bool forward) {
@@ -34,10 +34,10 @@ void StepperMotor::moveSteps(int steps, bool forward) {
 
     for (int i=0; i<steps; i++) {
 
-        digitalWrite(stepPin, LOW);
+        digitalWrite(stepPin, HIGH);
         delayMicroseconds(stepDelayUs);
 
-        digitalWrite(stepPin, HIGH);
+        digitalWrite(stepPin, LOW);
         delayMicroseconds(stepDelayUs);
 
         if ((i+1) % 32 == 0) {

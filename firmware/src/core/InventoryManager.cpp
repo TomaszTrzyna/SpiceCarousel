@@ -91,7 +91,7 @@ String InventoryManager::getSpiceName(int slot) const
         }
     }
     return "";
-};
+}
 
 bool InventoryManager::isValidName(const String& name) {
 
