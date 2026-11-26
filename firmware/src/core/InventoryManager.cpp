@@ -2,7 +2,7 @@
 
 bool InventoryManager::addSpice(int slot, const String& name) {
     // Sprawdzenie poprawności danych
-    if (slot < 1 || slot > MAX_SLOTS || name.length() == 0) {
+    if (slot < 1 || slot > MAX_SLOTS || !isValidName(name)) {
         return false;
     }
 
@@ -59,7 +59,7 @@ bool InventoryManager::removeSpice(int slot) {
 
 bool InventoryManager::renameSpice(int slot, const String& newName) {
     // Nazwa nie moze byc pusta
-    if (newName.length() == 0) {
+    if (!isValidName(newName)) {
         return false;
     }
 
@@ -92,3 +92,21 @@ String InventoryManager::getSpiceName(int slot) const
     }
     return "";
 };
+
+bool InventoryManager::isValidName(const String& name) {
+
+    if (name.length() == 0 || name.length() > 100) {
+        return false;
+    }
+
+    if (name.indexOf('\n') != -1 ||
+        name.indexOf('\r') != -1) {
+        return false;
+        }
+
+    return true;
+}
+
+void InventoryManager::clearInventory() {
+    spices.clear();
+}

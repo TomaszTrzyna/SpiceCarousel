@@ -5,11 +5,11 @@
 
 class InventoryManager {
 private:
-    static constexpr int MAX_SLOTS = 16;
-
     std::vector<Spice> spices;
+    static bool isValidName(const String& name);
 
 public:
+    static constexpr int MAX_SLOTS = 16;
     bool addSpice(int slot, const String& name);
     int findSlotByName(const String& name) const;
     int getCount() const;
@@ -17,4 +17,5 @@ public:
     bool removeSpice(int slot);
     bool renameSpice(int slot, const String& newName);
     String getSpiceName(int slot) const;
+    void clearInventory();
 };
