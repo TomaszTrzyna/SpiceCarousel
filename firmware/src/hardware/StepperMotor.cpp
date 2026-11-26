@@ -39,6 +39,10 @@ void StepperMotor::moveSteps(int steps, bool forward) {
 
         digitalWrite(stepPin, HIGH);
         delayMicroseconds(stepDelayUs);
+
+        if ((i+1) % 32 == 0) {
+            delay(1);
+        }
     }
 }
 
