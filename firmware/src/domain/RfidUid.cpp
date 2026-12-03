@@ -12,7 +12,7 @@ std::string RfidUid::format(const std::uint8_t *bytes, std::size_t length) {
     const char hex[] = "0123456789ABCDEF";
 
     std::string result;
-    result.resize(length*2);
+    result.reserve(length*2);
 
     for (std::size_t i = 0; i < length; ++i) {
         result += hex[bytes[i] >> 4];
