@@ -14,7 +14,7 @@ std::string RfidUid::format(const std::uint8_t *bytes, std::size_t length) {
     std::string result;
     result.resize(length*2);
 
-    for (std::size_t i = 0; i < length; ++i) {
+    for (std::size_t i = 0; i < length; i++) {
         result += hex[bytes[i] >> 4];
         result += hex[bytes[i] & 0x0f];
     }
