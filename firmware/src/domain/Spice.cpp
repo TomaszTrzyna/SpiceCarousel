@@ -1,6 +1,6 @@
 #include "domain/Spice.hpp"
 
-Spice::Spice(int slotNumber, const String& spiceName)
+Spice::Spice(int slotNumber, const std::string& spiceName)
     : slot(slotNumber), name(spiceName) {
 }
 
@@ -8,10 +8,10 @@ int Spice::getSlot() const {
     return slot;
 }
 
-const String& Spice::getName() const {
+const std::string& Spice::getName() const {
     return name;
 }
 
-void Spice::setName(const String& newName) {
+void Spice::setName(const std::string& newName) {
     name = newName;
 }

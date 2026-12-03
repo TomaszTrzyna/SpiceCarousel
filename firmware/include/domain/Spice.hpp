@@ -1,15 +1,15 @@
 #pragma once
-#include <Arduino.h>
+#include <string>
 
 class Spice
 {
 private:
     int slot;
-    String name;
+    std::string name;
 public:
-    Spice(int slotNumber, const String& spiceName);
+    Spice(int slotNumber, const std::string& spiceName);
 
     int getSlot() const;
-    const String& getName() const;
-    void setName(const String& newName);
+    const std::string& getName() const;
+    void setName(const std::string& newName);
 };

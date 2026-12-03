@@ -34,4 +34,4 @@ public:
     std::uint8_t getVersion(
         RFIDStation station
     ) const;
-};GER_HPP
+};
