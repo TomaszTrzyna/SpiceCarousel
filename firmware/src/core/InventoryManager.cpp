@@ -1,6 +1,7 @@
 #include "core/InventoryManager.hpp"
+#include <cctype>
 
-bool InventoryManager::addSpice(int slot, const String& name) {
+bool InventoryManager::addSpice(int slot, const std::string& name) {
     // Sprawdzenie poprawności danych
     if (slot < 1 || slot > MAX_SLOTS || !isValidName(name)) {
         return false;
@@ -13,7 +14,7 @@ bool InventoryManager::addSpice(int slot, const String& name) {
 
     // Sprawdzenie czy przyprawa już istnieje
     for (const Spice& spice : spices) {
-        if (spice.getName().equalsIgnoreCase(name)) {
+        if (equalsIgnoreCase(spice.getName(), name)) {
             return false;
         }
     }
@@ -22,9 +23,9 @@ bool InventoryManager::addSpice(int slot, const String& name) {
     return true;
 }
 
-int InventoryManager::findSlotByName(const String& name) const {
+int InventoryManager::findSlotByName(const std::string& name) const {
     for (const Spice& spice : spices) {
-        if (spice.getName().equalsIgnoreCase(name)) {
+        if (equalsIgnoreCase(spice.getName(), name)) {
             return spice.getSlot();
         }
     }
@@ -57,7 +58,7 @@ bool InventoryManager::removeSpice(int slot) {
     return false;
 }
 
-bool InventoryManager::renameSpice(int slot, const String& newName) {
+bool InventoryManager::renameSpice(int slot, const std::string& newName) {
     // Nazwa nie moze byc pusta
     if (!isValidName(newName)) {
         return false;
@@ -81,7 +82,7 @@ bool InventoryManager::renameSpice(int slot, const String& newName) {
     return false;
 }
 
-String InventoryManager::getSpiceName(int slot) const
+std::string InventoryManager::getSpiceName(int slot) const
 {
     for (const Spice& spice : spices)
     {
@@ -93,14 +94,16 @@ String InventoryManager::getSpiceName(int slot) const
     return "";
 }
 
-bool InventoryManager::isValidName(const String& name) {
+bool InventoryManager::isValidName(const std::string& name) {
 
-    if (name.length() == 0 || name.length() > 100) {
+    if (name.empty() || name.length() > 100) {
         return false;
     }
 
-    if (name.indexOf('\n') != -1 ||
-        name.indexOf('\r') != -1) {
+    if (name.find('\n') != std::string::npos ||
+        name.find('\r') != std::string::npos ||
+        name.find('\0') != std::string::npos) {
+
         return false;
         }
 
@@ -109,4 +112,24 @@ bool InventoryManager::isValidName(const String& name) {
 
 void InventoryManager::clearInventory() {
     spices.clear();
+}
+
+bool InventoryManager::equalsIgnoreCase(
+    const std::string& first,
+    const std::string& second
+) {
+    if (first.size() != second.size()) {
+        return false;
+    }
+
+    for (std::size_t i = 0; i < first.size(); i++) {
+
+        if (std::tolower(static_cast<unsigned char>(first[i])) !=
+            std::tolower(static_cast<unsigned char>(second[i]))) {
+
+            return false;
+            }
+    }
+
+    return true;
 }

@@ -1,0 +1,36 @@
+
+name: SpiceCarousel CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: python -m pip install platformio
+
+      - name: Build ESP32 firmware
+        run: pio run -e esp32-s3-devkitc-1
+
+      - name: Run unit tests
+        run: pio test -e native

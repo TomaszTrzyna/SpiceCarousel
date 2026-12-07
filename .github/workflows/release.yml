@@ -1,0 +1,68 @@
+
+name: SpiceCarousel Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate version
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid version tag"
+            exit 1
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: python -m pip install platformio
+
+      - name: Run unit tests
+        run: pio test -e native
+
+      - name: Build ESP32 firmware
+        run: pio run -e esp32-s3-devkitc-1
+
+      - name: Prepare release files
+        run: |
+          mkdir -p dist
+
+          BUILD=".pio/build/esp32-s3-devkitc-1"
+
+          cp "$BUILD/firmware.bin" dist/
+          cp "$BUILD/bootloader.bin" dist/
+          cp "$BUILD/partitions.bin" dist/
+
+          cp "$HOME/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin" dist/
+
+          cp docs/flash.md dist/
+
+      - name: Create ZIP package
+        run: |
+          cd dist
+          zip "SpiceCarousel-${GITHUB_REF_NAME}-ESP32S3.zip" *.bin flash.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/SpiceCarousel-${GITHUB_REF_NAME}-ESP32S3.zip" \
+            --verify-tag \
+            --title "SpiceCarousel $GITHUB_REF_NAME" \
+            --generate-notes

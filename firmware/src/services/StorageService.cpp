@@ -1,5 +1,6 @@
-#include "services/StorageService.hpp"
+#include <Arduino.h>
 #include <Preferences.h>
+#include "services/StorageService.hpp"
 
 bool StorageService::saveInventory(const InventoryManager& inventory) {
 
@@ -7,9 +8,9 @@ bool StorageService::saveInventory(const InventoryManager& inventory) {
 
     // Zamiana magazynu na tekst
     for (int slot = 1; slot <= InventoryManager::MAX_SLOTS; slot++) {
-        String name = inventory.getSpiceName(slot);
+        std::string name = inventory.getSpiceName(slot);
         if (name.length() > 0) {
-            if (!data.concat(name)) {
+            if (!data.concat(name.c_str())) {
                 return false;
             }
         }
@@ -75,7 +76,7 @@ bool StorageService::loadInventory(InventoryManager& inventory) {
         String name = data.substring(start, end);
 
         if (name.length() > 0) {
-            if (!loadedInventory.addSpice(slot, name)) {
+            if (!loadedInventory.addSpice(slot, std::string(name.c_str()))) {
                 return false;
             }
         }
