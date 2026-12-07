@@ -18,4 +18,19 @@ namespace Pins {
 
     constexpr int RFID_2_CS = 9;
     constexpr int RFID_2_RST = 15;
+
+    constexpr int LED_1_R = 16;
+    constexpr int LED_1_G = 17;
+    constexpr int LED_1_B = 18;
+
+    constexpr int LED_2_R = 1;
+    constexpr int LED_2_G = 2;
+    constexpr int LED_2_B = 21;
+
+    constexpr bool LED_1_COMMON_ANODE = false;
+    constexpr bool LED_2_COMMON_ANODE = false;
+
+    constexpr bool PICKUP_SWITCH = SECOND_SWITCH;
+
+
 }
