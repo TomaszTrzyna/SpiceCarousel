@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "drivers/LimitSwitch.hpp"
+#include "hardware/LimitSwitch.hpp"
 #include "core/PickupDetector.hpp"
 
 class PickupSensor {
