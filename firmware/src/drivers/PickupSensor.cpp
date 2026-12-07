@@ -35,7 +35,3 @@ void PickupSensor::reset() {
 
     detector.reset();
 }
-git add firmware/include/drivers/PickupSensor.hpp
-git add firmware/src/drivers/PickupSensor.cpp
-
-git commit -m "Poprawienie podziału klasy PickupSensor na pliki HPP i CPP"
