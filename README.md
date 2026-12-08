@@ -139,3 +139,62 @@ Szczegółowe instrukcje kompilacji, konfiguracji sieci i uruchomienia modułów
 ---
 
 **SPICECAROUSEL** – projekt edukacyjny łączący programowanie obiektowe, robotykę, automatykę i projektowanie systemów mechatronicznych.
+
+## Budowanie i testowanie
+
+Kompilacja firmware dla ESP32-S3:
+
+```bash
+pio run -e esp32-s3-devkitc-1
+```
+
+Automatyczne testy jednostkowe:
+
+```bash
+pio test -e native
+```
+
+Do lokalnego uruchomienia testów wymagany jest PlatformIO Core oraz kompilator GCC dostępny w PATH.
+
+Testy wykorzystują framework Unity i obejmują logikę klas Spice oraz InventoryManager, w tym przypadki brzegowe i nieprawidłowe dane. Nie wymagają podłączania fizycznego urządzenia.
+
+## CI/CD
+
+Projekt wykorzystuje GitHub Actions.
+
+Pipeline CI automatycznie kompiluje firmware i uruchamia testy jednostkowe przy każdym pushu do main oraz przy Pull Requests do main.
+
+Pipeline Release uruchamia się po wysłaniu tagu wersji w formacie vX.Y.Z. Kompiluje program, uruchamia testy i publikuje gotową paczkę ZIP w GitHub Releases.
+
+Platforma docelowa: ESP32-S3 DevKitC-1 N8, 8 MB Flash.
+
+Instrukcja instalacji gotowego firmware znajduje się w `docs/flash.md`.
+
+Testy wymagające fizycznego sprzętu nie są częścią automatycznego pipeline'u. Mogą być wykonywane oddzielnie podczas integracji urządzenia.
+
+## System poleceń użytkownika
+
+SPICECAROUSEL wykorzystuje wspólny tekstowy format poleceń, niezależny od sposobu komunikacji z urządzeniem.
+
+| Polecenie | Argumenty | Przeznaczenie |
+|---|---|---|
+| select | nazwa | Wybór przyprawy |
+| add | numer miejsca, nazwa | Dodawanie przyprawy |
+| remove | numer miejsca | Usuwanie przyprawy |
+| rename | numer miejsca, nazwa | Zmiana nazwy przyprawy |
+| list | brak | Wyświetlanie magazynu |
+| home | brak | Bazowanie karuzeli |
+| status | brak | Odczyt stanu urządzenia |
+| help | brak | Informacje o poleceniach |
+
+CommandRegistry przechowuje definicje dostępnych poleceń. CommandRouter interpretuje i sprawdza poprawność danych wejściowych, zwracając strukturę Command.
+
+Interpretacja poleceń jest niezależna od sprzętu i objęta automatycznymi testami jednostkowymi Unity.
+
+Na obecnym etapie zaimplementowano interpretację i walidację poleceń. Integracja z wykonywaniem operacji na magazynie i karuzeli jest kolejnym etapem projektu.
+
+Uruchomienie testów systemu poleceń:
+
+```bash
+pio test -e native -f test_commands
+```
