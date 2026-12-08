@@ -26,3 +26,5 @@ secrets.h
 # Operating system
 .DS_Store
 Thumbs.db
+
+compile_commands.json

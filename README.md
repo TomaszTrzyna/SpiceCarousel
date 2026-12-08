@@ -108,7 +108,7 @@ Obie osoby wspólnie realizują integrację, testy i dokumentację końcową.
 
 ## Etapy realizacji
 
-- [ ] Przygotowanie struktury projektu i repozytorium.
+- [x] Przygotowanie struktury projektu i repozytorium.
 - [ ] Projekt CAD i podstawowy układ elektroniczny.
 - [ ] Podstawowe sterowanie karuzelą z aplikacji.
 - [ ] Klasy magazynu przypraw i obsługa RFID.
@@ -156,7 +156,22 @@ pio test -e native
 
 Do lokalnego uruchomienia testów wymagany jest PlatformIO Core oraz kompilator GCC dostępny w PATH.
 
-Testy wykorzystują framework Unity i obejmują logikę klas Spice oraz InventoryManager, w tym przypadki brzegowe i nieprawidłowe dane. Nie wymagają podłączania fizycznego urządzenia.
+
+Testy wykorzystują framework Unity i obejmują:
+
+| Zestaw testów | Zakres | Liczba testów |
+|---|---|---:|
+| test_domain | Model przyprawy i zarządzanie magazynem | 16 |
+| test_rfid_uid | Formatowanie identyfikatorów RFID | 6 |
+| test_commands | Interpretacja i walidacja poleceń | 17 |
+| test_indicators | Logika LED i wykrywanie pobrania | 11 |
+| **Łącznie** | | **50** |
+
+Testy obejmują poprawne dane, przypadki brzegowe
+oraz obsługę nieprawidłowych danych.
+
+Nie wymagają podłączania fizycznego urządzenia.
+
 
 ## CI/CD
 
@@ -186,6 +201,7 @@ SPICECAROUSEL wykorzystuje wspólny tekstowy format poleceń, niezależny od spo
 | home | brak | Bazowanie karuzeli |
 | status | brak | Odczyt stanu urządzenia |
 | help | brak | Informacje o poleceniach |
+| pick | nazwa | Alias polecenia select |
 
 CommandRegistry przechowuje definicje dostępnych poleceń. CommandRouter interpretuje i sprawdza poprawność danych wejściowych, zwracając strukturę Command.
 
