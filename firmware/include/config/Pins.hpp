@@ -30,7 +30,7 @@ namespace Pins {
     constexpr bool LED_1_COMMON_ANODE = false;
     constexpr bool LED_2_COMMON_ANODE = false;
 
-    constexpr bool PICKUP_SWITCH = SECOND_SWITCH;
+    constexpr int PICKUP_SWITCH = SECOND_SWITCH;
 
 
 }
