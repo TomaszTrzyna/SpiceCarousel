@@ -1,9 +1,21 @@
+#pragma once
+#include <string>
+#include "domain/Command.hpp"
 
-//
-// Created by aat on 12.11.2026.
-//
+enum class ArgumentType {
+    None,
+    Name,
+    Slot,
+    SlotAndName
+};
 
-#ifndef SPICECAROUSEL_COMMANDREGISTRY_HPP
-#define SPICECAROUSEL_COMMANDREGISTRY_HPP
+struct CommandDefinition {
+    const char* keyword;
+    CommandType type;
+    ArgumentType arguments;
+};
 
-#endif //SPICECAROUSEL_COMMANDREGISTRY_HPP
+class CommandRegistry {
+public:
+    static const CommandDefinition* find(const std::string& keyword);
+};

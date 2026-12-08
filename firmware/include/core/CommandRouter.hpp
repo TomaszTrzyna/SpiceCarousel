@@ -1,8 +1,15 @@
-//
-// Created by aat on 12.11.2026.
-//
+#pragma once
+#include <string>
+#include "domain/Command.hpp"
 
-#ifndef SPICECAROUSEL_COMMANDROUTER_HPP
-#define SPICECAROUSEL_COMMANDROUTER_HPP
+class CommandRouter {
+private:
+    static std::string trim(const std::string& text);
+    static std::string toLower(const std::string& text);
+    static std::string takeWord(std::string& text);
+    static bool parseSlot(const std::string& text,int& slot);
+    static bool isValidName(const std::string& name);
 
-#endif //SPICECAROUSEL_COMMANDROUTER_HPP
+public:
+    Command parse(const std::string& input) const;
+};
