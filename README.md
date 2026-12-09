@@ -214,3 +214,18 @@ Uruchomienie testów systemu poleceń:
 ```bash
 pio test -e native -f test_commands
 ```
+
+## Integracja urządzenia
+
+CommandExecutor wykonuje polecenia użytkownika, korzystając bezpośrednio z InventoryManager, CarouselController, RFIDManager oraz StorageService.
+
+Każda przyprawa może posiadać unikalny identyfikator RFID. Dane są zapisywane w formacie SC2, zachowując możliwość odczytu poprzedniego formatu SC1.
+
+Dodatkowe polecenia:
+
+- `bind <slot>` – przypisanie RFID do istniejącej przyprawy.
+- `goto <slot>` – ustawienie karuzeli na wybranym miejscu.
+
+Walidacja UID, zarządzanie magazynem, serializacja oraz interpretacja poleceń są objęte automatycznymi testami jednostkowymi.
+
+Fizyczne działanie urządzenia będzie weryfikowane podczas integracji sprzętowej.

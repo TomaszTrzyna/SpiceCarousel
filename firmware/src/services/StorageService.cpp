@@ -1,41 +1,27 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include "services/StorageService.hpp"
+#include "services/InventoryCodec.hpp"
 
-bool StorageService::saveInventory(const InventoryManager& inventory) {
-
-    String data = "SC1\n";
-
-    // Zamiana magazynu na tekst
-    for (int slot = 1; slot <= InventoryManager::MAX_SLOTS; slot++) {
-        std::string name = inventory.getSpiceName(slot);
-        if (name.length() > 0) {
-            if (!data.concat(name.c_str())) {
-                return false;
-            }
-        }
-        if (!data.concat('\n')) {
-            return false;
-        }
-         }
-    // Otwarcie pamieci
+bool StorageService::saveInventory(const InventoryManager& inventory)
+{
     Preferences preferences;
-
-    if (!preferences.begin("spicecarousel", false)) {
+    if (!preferences.begin("spicecarousel", false))
+    {
         return false;
     }
 
-    // Zapis danych
-    size_t written = preferences.putString("inventory", data);
-    // Zamkniecie pamieci
+    std::string data = InventoryCodec::encode(inventory);
+
+    bool success = preferences.putString("inventory", data.c_str()) > 0;
+
     preferences.end();
 
-    return written == data.length();
+    return success;
 }
 
-
-bool StorageService::loadInventory(InventoryManager& inventory) {
-
+bool StorageService::loadInventory(InventoryManager& inventory)
+{
     Preferences preferences;
 
     // Otwarcie pamieci
@@ -46,7 +32,7 @@ bool StorageService::loadInventory(InventoryManager& inventory) {
     // Sprawdzenie, czy istnieja zapisane dane
     if (!preferences.isKey("inventory")) {
         preferences.end();
-        inventory = InventoryManager();
+        inventory.clearInventory();
         return true;
     }
 
@@ -55,41 +41,5 @@ bool StorageService::loadInventory(InventoryManager& inventory) {
 
     preferences.end();
 
-    // Sprawdzenie wersji formatu
-    if (!data.startsWith("SC1\n")) {
-        return false;
-    }
-
-    // Tymczasowy magazyn
-    InventoryManager loadedInventory;
-
-    int start = 4;
-
-    // Odtwarzanie kolejnych przypraw
-    for (int slot = 1; slot <= InventoryManager::MAX_SLOTS; slot++) {
-        int end = data.indexOf('\n', start);
-
-        if (end == -1) {
-            return false;
-        }
-
-        String name = data.substring(start, end);
-
-        if (name.length() > 0) {
-            if (!loadedInventory.addSpice(slot, std::string(name.c_str()))) {
-                return false;
-            }
-        }
-        start = end + 1;
-         }
-
-    // Sprawdzenie, czy odczytano caly zapis
-    if (start != data.length()) {
-        return false;
-    }
-
-    // Zastapienie magazynu odczytanymi danymi
-    inventory = loadedInventory;
-
-    return true;
+    return InventoryCodec::decode(std::string(data.c_str()), inventory);
 }
