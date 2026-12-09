@@ -1,25 +1,30 @@
 #include "core/InventoryManager.hpp"
 #include <cctype>
 
-bool InventoryManager::addSpice(int slot, const std::string& name) {
-    // Sprawdzenie poprawności danych
-    if (slot < 1 || slot > MAX_SLOTS || !isValidName(name)) {
-        return false;
-    }
 
-    // Sprawdzenie zajętości miejsca
-    if (isSlotOccupied(slot)) {
+bool InventoryManager::addSpice(int slot, const std::string& name, const std::string& uid) {
+    if (slot < 1 || slot > MAX_SLOTS)
         return false;
-    }
 
-    // Sprawdzenie czy przyprawa już istnieje
-    for (const Spice& spice : spices) {
-        if (equalsIgnoreCase(spice.getName(), name)) {
+    if (!isValidName(name))
+        return false;
+
+    if (isSlotOccupied(slot))
+        return false;
+
+    if (findSlotByName(name) != -1)
+        return false;
+
+    if (!uid.empty()) {
+        if (!isValidUid(uid))
             return false;
-        }
+
+        if (findSlotByUid(uid) != -1)
+            return false;
     }
-    // Dodanie nowej przyprawy
-    spices.emplace_back(slot, name);
+
+    spices.emplace_back(slot, name, uid);
+
     return true;
 }
 
@@ -132,4 +137,55 @@ bool InventoryManager::equalsIgnoreCase(
     }
 
     return true;
+}
+
+bool InventoryManager::isValidUid(const std::string& uid) {
+    if (uid.size() != 8 && uid.size() != 14 && uid.size() != 20)
+        return false;
+
+    return uid.find_first_not_of("0123456789ABCDEF") == std::string::npos;
+}
+
+int InventoryManager::findSlotByUid(const std::string& uid) const {
+    if (uid.empty())
+        return -1;
+
+    for (const Spice& spice : spices) {
+        if (spice.getUid() == uid)
+            return spice.getSlot();
+    }
+
+    return -1;
+}
+
+std::string InventoryManager::getSpiceUid(int slot) const {
+    for (const Spice& spice : spices) {
+        if (spice.getSlot() == slot)
+            return spice.getUid();
+    }
+
+    return "";
+}
+
+bool InventoryManager::assignUid(int slot, const std::string& uid) {
+    if (!isValidUid(uid))
+        return false;
+
+    int existing = findSlotByUid(uid);
+
+    if (existing != -1 && existing != slot)
+        return false;
+
+    for (Spice& spice : spices) {
+        if (spice.getSlot() == slot) {
+
+            if (!spice.getUid().empty() && spice.getUid() != uid)
+                return false;
+
+            spice.setUid(uid);
+            return true;
+        }
+    }
+
+    return false;
 }

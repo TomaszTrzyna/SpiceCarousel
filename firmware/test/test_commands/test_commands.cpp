@@ -2,6 +2,7 @@
 #include "domain/Command.hpp"
 #include "core/CommandRegistry.hpp"
 #include "core/CommandRouter.hpp"
+#include "domain/CommandResult.hpp"
 
 CommandRouter router;
 
@@ -261,6 +262,32 @@ void test_name_length_boundary()
     TEST_ASSERT_EQUAL_INT(static_cast<int>(CommandError::InvalidName), static_cast<int>(cmd101.error));
 }
 
+void test_new_commands() {
+    Command bind = router.parse("bind 5");
+    Command goTo = router.parse("goto 16");
+
+    TEST_ASSERT_TRUE(bind.isValid());
+    TEST_ASSERT_TRUE(goTo.isValid());
+
+    TEST_ASSERT_TRUE(bind.type == CommandType::Bind);
+    TEST_ASSERT_TRUE(goTo.type == CommandType::GoTo);
+
+    TEST_ASSERT_EQUAL_INT(5, bind.slot);
+    TEST_ASSERT_EQUAL_INT(16, goTo.slot);
+
+    TEST_ASSERT_FALSE(router.parse("bind 17").isValid());
+    TEST_ASSERT_FALSE(router.parse("goto").isValid());
+}
+
+void test_command_result() {
+    CommandResult success = {ExecutionCode::Success, "OK", 5};
+
+    CommandResult failure = {ExecutionCode::RfidMismatch, "ERROR", 5};
+
+    TEST_ASSERT_TRUE(success.ok());
+    TEST_ASSERT_FALSE(failure.ok());
+}
+
 // ===== URUCHAMIANIE TESTOW =====
 
 int main() {
@@ -284,6 +311,8 @@ int main() {
     RUN_TEST(test_invalid_format);
     RUN_TEST(test_pick_alias);
     RUN_TEST(test_name_length_boundary);
+    RUN_TEST(test_new_commands);
+    RUN_TEST(test_command_result);
 
     return UNITY_END();
 }

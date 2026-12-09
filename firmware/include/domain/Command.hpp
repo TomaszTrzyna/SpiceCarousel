@@ -10,7 +10,9 @@ enum class CommandType {
     List,
     Home,
     Status,
-    Help
+    Help,
+    Bind,
+    GoTo
 };
 
 enum class CommandError {
