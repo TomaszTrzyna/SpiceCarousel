@@ -14,7 +14,6 @@ const CommandDefinition* CommandRegistry::find(const std::string& keyword) {
         {"status", CommandType::Status,ArgumentType::None},
         {"help", CommandType::Help,ArgumentType::None},
         {"bind", CommandType::Bind, ArgumentType::Slot},
-        {"goto", CommandType::GoTo, ArgumentType::Slot}
     };
 
     for (const auto& definition : definitions) {

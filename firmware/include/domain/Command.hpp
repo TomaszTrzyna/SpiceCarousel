@@ -14,7 +14,6 @@ enum class CommandType {
     Status,
     Help,
     Bind,
-    GoTo
 };
 
 enum class CommandError {
