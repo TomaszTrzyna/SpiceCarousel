@@ -9,6 +9,8 @@ const CommandDefinition* CommandRegistry::find(const std::string& keyword) {
         {"rename", CommandType::Rename,ArgumentType::SlotAndName},
         {"list", CommandType::List,ArgumentType::None},
         {"home", CommandType::Home,ArgumentType::None},
+        {"goto", CommandType::GoTo, ArgumentType::Slot},
+        {"done", CommandType::Done, ArgumentType::None},
         {"status", CommandType::Status,ArgumentType::None},
         {"help", CommandType::Help,ArgumentType::None}
     };

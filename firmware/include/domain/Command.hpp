@@ -9,6 +9,8 @@ enum class CommandType {
     Rename,
     List,
     Home,
+    GoTo,
+    Done,
     Status,
     Help
 };
