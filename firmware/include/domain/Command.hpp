@@ -12,7 +12,9 @@ enum class CommandType {
     GoTo,
     Done,
     Status,
-    Help
+    Help,
+    Bind,
+    GoTo
 };
 
 enum class CommandError {
