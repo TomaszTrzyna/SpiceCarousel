@@ -4,7 +4,7 @@
 #include <WebServer.h>
 #include <esp_system.h>
 #include <cstdio>
-
+#include "services/WebPage.hpp"
 #include "services/WebApi.hpp"
 
 static WebServer server(80);
@@ -113,11 +113,14 @@ bool startWebApi(CommandHandler handler) {
     server.collectHeaders(headers, 1);
 
     server.on("/", HTTP_GET, []() {
-        server.send(
-            200,
-            "text/plain; charset=utf-8",
-            "SPICECAROUSEL API - Lesson 6B"
-        );
+
+    server.sendHeader("Cache-Control", "no-store");
+
+    server.send_P(
+        200,
+        "text/html; charset=utf-8",
+        WEB_PAGE
+    );
     });
 
     server.on("/api/status", HTTP_GET, []() {
