@@ -229,3 +229,28 @@ Dodatkowe polecenia:
 Walidacja UID, zarządzanie magazynem, serializacja oraz interpretacja poleceń są objęte automatycznymi testami jednostkowymi.
 
 Fizyczne działanie urządzenia będzie weryfikowane podczas integracji sprzętowej.
+
+## Menedżer przepisów
+
+RecipeManager umożliwia tworzenie, edytowanie i usuwanie przepisów oraz zarządzanie ich składnikami.
+
+Każdy składnik zawiera nazwę przyprawy, ilość i jednostkę.
+
+Przepisy są przechowywane w pamięci Flash ESP32 w formacie RC1, niezależnie od magazynu przypraw.
+
+System obsługuje maksymalnie 10 przepisów, 12 składników w pojedynczym przepisie oraz 3500 bajtów całego zapisu.
+
+Polecenia dotyczące przepisów posiadają prefiks `recipe` i są dostępne przez Serial oraz lokalne API HTTP.
+
+Dostępne operacje:
+
+- `recipe add <name>`
+- `recipe remove <name>`
+- `recipe rename <old>|<new>`
+- `recipe set <recipe>|<spice>|<amount>|<unit>`
+- `recipe unset <recipe>|<spice>`
+- `recipe show <name>`
+- `recipe list`
+- `recipe help`
+
+Logika zarządzania przepisami, walidacja, serializacja oraz interpretacja poleceń są objęte automatycznymi testami jednostkowymi Unity.

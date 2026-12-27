@@ -43,3 +43,38 @@ bool StorageService::loadInventory(InventoryManager& inventory)
 
     return InventoryCodec::decode(std::string(data.c_str()), inventory);
 }
+
+bool StorageService::saveRecipes(const RecipeManager& recipes) {
+    std::string data = recipes.serialize();
+
+    if (data.size() > RecipeManager::MAX_DATA_SIZE)
+        return false;
+
+    Preferences preferences;
+    if (!preferences.begin("spicecarousel", false))
+        return false;
+
+    bool success = preferences.putString("recipes", data.c_str()) > 0;
+    preferences.end();
+
+    return success;
+}
+
+bool StorageService::loadRecipes(RecipeManager& recipes) {
+
+    Preferences preferences;
+    if (!preferences.begin("spicecarousel", false))
+        return false;
+
+    if (!preferences.isKey("recipes")) {
+        preferences.end();
+
+        recipes = RecipeManager{};
+        return true;
+    }
+
+    String data = preferences.getString("recipes", "");
+    preferences.end();
+
+    return recipes.deserialize(std::string(data.c_str()));
+}

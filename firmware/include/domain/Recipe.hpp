@@ -1,8 +1,16 @@
-//
-// Created by aat on 12.11.2026.
-//
+#pragma once
+#include <string>
+#include <vector>
 
-#ifndef SPICECAROUSEL_RECIPE_HPP
-#define SPICECAROUSEL_RECIPE_HPP
+struct Ingredient
+{
+    std::string name;
+    std::string amount;
+    std::string unit;
+};
 
-#endif //SPICECAROUSEL_RECIPE_HPP
+struct Recipe
+{
+    std::string name;
+    std::vector<Ingredient> ingredients;
+};
