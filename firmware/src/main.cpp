@@ -63,6 +63,8 @@ bool systemReady = false;
 
 bool returnError = false;
 
+bool inventoryReady = false;
+
 unsigned long lastVerification = 0;
 
 
@@ -165,6 +167,21 @@ CommandResult handleRecipeCommand(const std::string& input) {
     if (!recipesReady)
         return {ExecutionCode::StorageFailed,"Przepisy niedostepne", 0};
 
+    if (input == "recipe check" || input.find("recipe check ") == 0) {
+
+        if (!inventoryReady) {
+            return {ExecutionCode::StorageFailed,"Magazyn jest niedostepny.",0};
+        }
+
+        std::string name;
+
+        if (input.size() > 13) {
+            name = input.substr(13);
+        }
+
+        return checkRecipeByName(name,recipeManager,inventory);
+    }
+
     RecipeManager candidate = recipeManager;
 
     bool changed = false;
@@ -186,24 +203,42 @@ CommandResult handleRecipeCommand(const std::string& input) {
 
 
 CommandResult handleCommand(const std::string& input, bool local) {
-    if (!systemReady) {
-        return {ExecutionCode::InvalidOperation,"System niegotowy",0};
-    }
-    if (input.size() > 256 ||input.find_first_of("\r\n") != std::string::npos || input.find('\0') != std::string::npos) {
-        return {ExecutionCode::InvalidCommand, "Nieprawidlowe polecenie",0};
-    }
+
+    if (input.empty() || input.size() > 256 || input.find_first_of("\r\n") != std::string::npos || input.find('\0') != std::string::npos) {
+        return {ExecutionCode::InvalidCommand,"Nieprawidlowe polecenie",0};
+        }
 
     pollPickup();
 
-    if (input == "recipe" || input.compare(0, 7, "recipe ") == 0) {
+    // Obsluga przepisow niezalezna od RFID.
+    if (input == "recipe" ||
+        input.compare(0, 7, "recipe ") == 0) {
         return handleRecipeCommand(input);
-    }
+        }
 
     Command command = router.parse(input);
 
     if (!command.isValid()) {
         return {ExecutionCode::InvalidCommand,"Nieprawidlowe polecenie",0};
     }
+
+    // Ograniczony tryb pracy bez gotowego sprzetu.
+    if (!systemReady) {
+        if (command.type == CommandType::Status) {
+            return {ExecutionCode::Success,"System niegotowy\nState: UNKNOWN",0};
+        }
+
+        if (command.type == CommandType::List && inventoryReady) {
+            return executor.execute(command);
+            }
+
+        if (command.type == CommandType::Help) {
+            return {ExecutionCode::Success,"status\nlist\nrecipe help",0};
+        }
+
+        return {ExecutionCode::InvalidOperation,"System niegotowy",0};
+    }
+
     // Kontrola dostepnosci polecenia.
     if (!cycle.allows(command.type,command.slot,local)) {
         return {ExecutionCode::Busy,"Operacja niedozwolona w aktualnym stanie",cycle.getSlot()};
@@ -329,6 +364,7 @@ void setup() {
     bool storageOk = storage.loadInventory(inventory);
     bool rfidOk = rfid.begin();
 
+    inventoryReady = storageOk;
     systemReady = storageOk && rfidOk;
 
     if (!storageOk) {
@@ -348,7 +384,7 @@ void setup() {
     // Uruchomienie Wi-Fi i serwera HTTP.
     startWebApi(handleCommand);
     updateLeds();
-    Serial.println("SPICECAROUSEL - Lesson 6B");
+    Serial.println("SPICECAROUSEL");
 
     Serial.println("Wpisz help");
 }
