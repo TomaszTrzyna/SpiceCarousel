@@ -254,3 +254,22 @@ Dostępne operacje:
 - `recipe help`
 
 Logika zarządzania przepisami, walidacja, serializacja oraz interpretacja poleceń są objęte automatycznymi testami jednostkowymi Unity.
+
+### Sprawdzanie dostępności składników
+
+Polecenie:
+
+recipe check <nazwa przepisu>
+
+Przykład:
+
+recipe check Spaghetti
+
+System porównuje składniki przepisu z aktualną
+zawartością magazynu przypraw.
+
+Dla każdego składnika zwracany jest numer miejsca
+magazynowego lub informacja o jego braku.
+
+Operacja nie zmienia zawartości magazynu,
+nie modyfikuje przepisu i nie uruchamia silnika.

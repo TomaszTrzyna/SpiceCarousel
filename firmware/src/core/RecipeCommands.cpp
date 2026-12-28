@@ -28,6 +28,7 @@ CommandResult executeRecipeCommand(const std::string& input, RecipeManager& reci
             "recipe set <recipe>|<spice>|<amount>|<unit>\n"
             "recipe unset <recipe>|<spice>\n"
             "recipe show <name>\n"
+            "recipe check <name>\n"
             "recipe list",
             0
         };
@@ -90,4 +91,58 @@ CommandResult executeRecipeCommand(const std::string& input, RecipeManager& reci
 
     changed = true;
     return {ExecutionCode::Success,"Zaktualizowano przepisy", 0};
+}
+
+std::string checkRecipe(const Recipe& recipe,const InventoryManager& inventory) {
+    if (recipe.ingredients.empty()) {
+        return "Przepis nie zawiera skladnikow.";
+    }
+
+    int available = 0;
+    int missing = 0;
+
+    std::string result = "Przepis: " + recipe.name + "\n\n";
+
+    for (const Ingredient& ingredient : recipe.ingredients) {
+        int slot = inventory.findSlotByName(ingredient.name);
+
+        result += ingredient.name + " - ";
+        result += ingredient.amount + " ";
+        result += ingredient.unit + " - ";
+
+        if (slot >= 1) {
+            result += "miejsce " + std::to_string(slot);
+            available++;
+        } else {
+            result += "BRAK";
+            missing++;
+        }
+
+        result += "\n";
+    }
+
+    result += "\nDostepne: ";
+    result += std::to_string(available);
+    result += "/";
+    result += std::to_string(available + missing);
+
+    result += "\nBrakujace: ";
+    result += std::to_string(missing);
+
+    return result;
+}
+
+CommandResult checkRecipeByName(const std::string& name, const RecipeManager& recipes, const InventoryManager& inventory) {
+    if (name.empty()) {
+        return {ExecutionCode::InvalidCommand,"Podaj nazwe przepisu.",0};
+    }
+
+    const Recipe* recipe = recipes.findRecipe(name);
+
+    if (recipe == nullptr) {
+        return {ExecutionCode::NotFound,"Nie znaleziono przepisu.",0};
+    }
+
+    return {ExecutionCode::Success,checkRecipe(*recipe, inventory),0
+    };
 }
