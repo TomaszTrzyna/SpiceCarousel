@@ -12,26 +12,26 @@ const html = fs.readFileSync(
     "utf8"
 );
 
-// Pobranie obu fragmentow JavaScript z witryny.
+// Pobranie obu fragmentów JavaScript.
 const scripts = [...html.matchAll(
     /<script>([\s\S]*?)<\/script>/g
 )];
 
 assert.equal(scripts.length, 2);
 
-// Sprawdzenie skladni calego JavaScript.
+// Sprawdzenie składni obu skryptów.
 for (const script of scripts) {
     new vm.Script(script[1]);
 }
 
-// Uruchomienie tylko czystych funkcji.
+// Uruchomienie pierwszego skryptu.
 const context = vm.createContext({});
 
 vm.runInContext(scripts[0][1], context);
 
 // TEST 1: poprawny magazyn.
 const data = Array.from(
-    {length: 16},
+    { length: 16 },
     (_, i) => i === 4
         ? "5: Papryka [04B2C708]"
         : `${i + 1}: PUSTE`
@@ -82,7 +82,7 @@ assert.throws(() =>
 
 console.log("PASS: Invalid recipe");
 
-// TEST 5: stan urzadzenia.
+// TEST 5: stan urządzenia.
 assert.equal(
     context.parseState("State: IDLE"),
     "IDLE"
@@ -105,4 +105,59 @@ assert.equal(
 
 console.log("PASS: Device state");
 
-console.log("All 5 web tests passed.");
+// TEST 6: polecenia głosowe.
+const voice = text => context.voiceCommand(
+    text,
+    ["Sol", "Pieprz czarny"],
+    ["Pizza"]
+);
+
+assert.equal(
+    voice("Podaj sól."),
+    "select Sol"
+);
+
+console.log("PASS: Voice polish characters");
+
+assert.equal(
+    voice("PODAJ  pieprz czarny"),
+    "select Pieprz czarny"
+);
+
+console.log("PASS: Voice multiple words");
+
+assert.equal(
+    voice("Sprawdź przepis pizza"),
+    "recipe check Pizza"
+);
+
+console.log("PASS: Voice recipe check");
+
+assert.throws(
+    () => voice("Usuń sól"),
+    /Nieznane/
+);
+
+console.log("PASS: Invalid voice command");
+
+assert.throws(
+    () => voice("Podaj oregano"),
+    /Nie znaleziono/
+);
+
+console.log("PASS: Missing voice ingredient");
+
+assert.throws(
+    () => context.voiceCommand(
+        "Podaj sól",
+        ["Sol", "Sól"],
+        []
+    ),
+    /Niejednoznaczna/
+);
+
+console.log("PASS: Ambiguous voice command");
+
+console.log("All 11 web tests passed.");
+
+

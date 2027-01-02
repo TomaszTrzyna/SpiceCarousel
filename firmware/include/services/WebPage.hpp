@@ -169,6 +169,30 @@ static const char WEB_PAGE[] PROGMEM = R"SCWEB(
     <section>
         <h2>Magazyn przypraw</h2>
 
+        <p>
+            <small>
+                Naciśnij mikrofon na klawiaturze telefonu
+                i wypowiedz polecenie.
+            </small>
+        </p>
+
+        <input id="voice"
+                type="text"
+                maxlength="150"
+                autocomplete="off"
+                placeholder="Podaj pieprz">
+
+        <button onclick="voiceAction()">
+            Wykonaj polecenie
+        </button>
+
+        <p>
+            <small>
+                Podaj pieprz<br>
+                Podaj papryka słodka<br>
+                Sprawdź przepis spaghetti
+            </small>
+        </p>
         <p id="count">0 / 16</p>
 
         <div class="grid" id="inventory"></div>
@@ -213,6 +237,9 @@ static const char WEB_PAGE[] PROGMEM = R"SCWEB(
                     data-states="SERVICE"
                     onclick="deviceAction('remove')">
                 Usuń
+            </button>
+            <button onclick="recipeAction('check')">
+                Sprawdź dostępność składników
             </button>
         </div>
 
@@ -354,21 +381,63 @@ static const char WEB_PAGE[] PROGMEM = R"SCWEB(
         return slots;
     }
 
-    function parseRecipe(text) {
-        return lines(text).map(line => {
+   function parseRecipe(text) {
+    return lines(text).map(line => {
 
-            const fields = line.split("|");
+        const fields = line.split("|");
 
-            if (fields.length !== 3)
-                throw new Error("Nieprawidłowy składnik");
+        if (fields.length !== 3)
+            throw new Error("Nieprawidłowy składnik");
 
-            return {
-                name: fields[0],
-                amount: fields[1],
-                unit: fields[2]
-            };
-        });
+        return {
+            name: fields[0],
+            amount: fields[1],
+            unit: fields[2]
+        };
+    });
+}
+
+function voiceKey(text) {
+    return text.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/ł/g, "l")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function voiceCommand(text, spices, recipes) {
+
+    const words = voiceKey(text)
+        .replace(/[.!?]+$/, "")
+        .trim();
+
+    const match = words.match(
+        /^(podaj|sprawdz przepis) (.+)$/
+    );
+
+    if (!match) {
+        throw new Error("Nieznane polecenie");
     }
+
+    const pick = match[1] === "podaj";
+    const names = pick ? spices : recipes;
+
+    const found = names.filter(
+        name => voiceKey(name) === match[2]
+    );
+
+    if (found.length === 0) {
+        throw new Error("Nie znaleziono nazwy");
+    }
+
+    if (found.length > 1) {
+        throw new Error("Niejednoznaczna nazwa");
+    }
+
+    return (pick ? "select " : "recipe check ") + found[0];
+}
+
 
     function parseState(text) {
         const match = text.match(/^State: (.+)$/m);
@@ -584,7 +653,49 @@ static const char WEB_PAGE[] PROGMEM = R"SCWEB(
             );
         }
     }
+        function voiceAction() {
 
+        run(async () => {
+
+            const spices = inventory.map(
+                item => item.name
+            );
+
+            const recipes = Array.from(
+                $("recipeSelect").options,
+                option => option.value
+            );
+
+            const command = voiceCommand(
+                field("voice"),
+                spices,
+                recipes
+            );
+
+            if (command.startsWith("select ")) {
+
+                if (state !== "IDLE") {
+                    throw new Error("Karuzela nie jest gotowa");
+                }
+
+                if (!confirm(
+                    "Podać przyprawę „" +
+                    command.slice(7) + "”?"
+                )) return;
+
+                await execute(command, async () => {
+                    await refreshStatus();
+                    await refreshInventory();
+                });
+
+            } else {
+
+                message((await request(command)).message);
+            }
+
+            $("voice").value = "";
+        });
+    }
     function deviceAction(action) {
 
         run(async () => {
@@ -730,16 +841,25 @@ static const char WEB_PAGE[] PROGMEM = R"SCWEB(
 
                 switch (action) {
 
-                    case "rename": {
-
+                    case "rename":{
                         const newName = field("recipeName");
 
                         command = "recipe rename " +
-                            name + "|" + newName;
+                        name + "|" + newName;
 
                         name = newName;
                         break;
                     }
+
+                    case "check":
+
+                        message(
+                            (await request(
+                                "recipe check" + name
+                            )).message
+                        );
+
+                    return;
 
                     case "remove":
 
